@@ -1,0 +1,80 @@
+classDiagram
+    direction LR
+
+    class Player {
+        <<Context>>
+        -String name
+        -int playerID
+        -TurnState state
+        +isMyTurn() boolean
+        +getState() TurnState
+        +setState(TurnState) void
+    }
+
+    class TurnState {
+        <<interface>>
+        +doAction(Player context) void
+        +canMove() boolean
+        +getStatusMessage() String
+    }
+
+    class MyTurnState {
+        <<Concrete State>>
+        +doAction(Player context) void
+        +canMove() boolean
+        +getStatusMessage() String
+    }
+
+    class OpponentTurnState {
+        <<Concrete State>>
+        +doAction(Player context) void
+        +canMove() boolean
+        +getStatusMessage() String
+    }
+
+    class TimeUpState {
+        <<Concrete State>>
+        +doAction(Player context) void
+        +canMove() boolean
+        +getStatusMessage() String
+    }
+
+    class GameOverState {
+        <<Concrete State>>
+        +doAction(Player context) void
+        +canMove() boolean
+        +getStatusMessage() String
+    }
+
+    class Controller {
+        <<Client / Coordinator>>
+        -Player player
+        -MoveInvoker moveInvoker
+        +move(from : Square, to : Square) void
+        +isHisTurn() boolean
+    }
+
+    class MoveCommand {
+        <<interface - Command>>
+        +execute() void
+    }
+
+    class MoveInvoker {
+        <<Invoker>>
+        +executeMove(move : MoveCommand) void
+    }
+
+    Player "1" --> "1" TurnState : current state
+    TurnState <|.. MyTurnState
+    TurnState <|.. OpponentTurnState
+    TurnState <|.. TimeUpState
+    TurnState <|.. GameOverState
+
+    MyTurnState ..> Player : doAction sets context state
+    OpponentTurnState ..> Player : doAction sets context state
+    TimeUpState ..> Player : doAction sets context state
+    GameOverState ..> Player : doAction sets context state
+
+    Controller --> Player : requests state transitions / checks permission
+    Controller --> MoveInvoker : invokes command
+    MoveInvoker --> MoveCommand : executes
